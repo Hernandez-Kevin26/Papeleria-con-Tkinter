@@ -63,6 +63,8 @@ class VistaVentas(tk.Frame):
         self.combo_producto = ttk.Combobox(form, width=30, state="readonly")
         self.combo_producto.grid(row=0, column=3, sticky="w", padx=5)
         self.combo_producto["values"] = list(self.productos_disp.keys())
+        self.combo_producto.bind("<Button-1>", self._refrescar_productos_disponibles)
+        self.combo_producto.bind("<FocusIn>", self._refrescar_productos_disponibles)
         
         tk.Label(form, text="Cantidad:", bg="#f0f4f8").grid(row=0, column=4, sticky="e", padx=5)
         self.ent_cantidad = tk.Entry(form, width=8)
@@ -141,6 +143,15 @@ class VistaVentas(tk.Frame):
             self.tabla_carrito.limpiar_tabla()
             self.total_venta = 0.0
             self.lbl_total.config(text="Total: $0.00")
+
+    def _refrescar_productos_disponibles(self, event=None):
+        producto_actual = self.combo_producto.get()
+        self._cargar_datos()
+        self.combo_producto["values"] = list(self.productos_disp.keys())
+        if producto_actual in self.productos_disp:
+            self.combo_producto.set(producto_actual)
+        elif producto_actual:
+            self.combo_producto.set("")
 
     def refrescar_datos(self):
         self.tabla_carrito.limpiar_tabla()
